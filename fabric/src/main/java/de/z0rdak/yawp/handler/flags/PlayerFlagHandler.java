@@ -74,6 +74,17 @@ public final class PlayerFlagHandler {
         }
         /* Vanilla code - END */
         if (isServerSide(world)) {
+            if (stackInHand.getItem() == Items.LILY_PAD) {
+                FlagCheckRequest checkEvent = new FlagCheckRequest(player.blockPosition(), PLACE_BLOCKS, getDimKey(player), player);
+                if (Services.FLAG_EVENT_DISPATCHER.post(checkEvent)) {
+                    return InteractionResult.PASS;
+                }
+                FlagState flagState = FlagEvaluator.processCheck(checkEvent, MessageSender::sendFlagMsg);
+                if (flagState == FlagState.DENIED) {
+                    return InteractionResult.FAIL;
+                }
+            }
+
             //FLAG_LOGGER.info("[onUseItem] Player={} ({}), at=[{}], Hand={}, Item={}", player.getName().getString(), player.getUuidAsString(), player.getBlockPos().toShortString(), hand, player.getStackInHand(hand));
             FlagCheckRequest checkEvent = new FlagCheckRequest(player.blockPosition(), USE_ITEMS, getDimKey(player), player);
             if (Services.FLAG_EVENT_DISPATCHER.post(checkEvent)) {
